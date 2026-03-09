@@ -1,0 +1,58 @@
+// proto/yield_signal.proto
+// Post Fiat L1 — Yield position risk signal.
+// Emitted by the Yield Sentinel and relayed on-chain for validator consumption.
+//
+// Compile:
+//   protoc --python_out=generated/ proto/yield_signal.proto
+
+syntax = "proto3";
+
+package postfiat.l1;
+
+option go_package = "github.com/postfiat/l1/pb";
+
+// ── Enumerations ──────────────────────────────────────────────────────────────
+
+enum SignalType {
+  SIGNAL_TYPE_UNSPECIFIED    = 0;
+  SIGNAL_TYPE_APY_DRIFT      = 1;
+  SIGNAL_TYPE_TVL_DECLINE    = 2;
+  SIGNAL_TYPE_UTIL_SPIKE     = 3;
+  SIGNAL_TYPE_MATURITY       = 4;
+  SIGNAL_TYPE_POSITION_DRIFT = 5;
+  SIGNAL_TYPE_LIQUIDITY_DROP = 6;
+}
+
+enum SignalSeverity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO        = 1;
+  SEVERITY_WARNING     = 2;
+  SEVERITY_CRITICAL    = 3;
+}
+
+// ── Nested types ──────────────────────────────────────────────────────────────
+
+message ThresholdBreach {
+  string metric_name     = 1;
+  double current_value   = 2;
+  double threshold_value = 3;
+  double baseline_value  = 4;
+  double drift_pct       = 5;
+}
+
+// ── Root message ──────────────────────────────────────────────────────────────
+
+message YieldSignal {
+  string           signal_id          = 1;
+  SignalType       signal_type        = 2;
+  SignalSeverity   severity           = 3;
+  string           protocol           = 4;   // "Pendle" | "Morpho" | "Maple" | "HLP"
+  string           pool_id            = 5;
+  string           pool_name          = 6;
+  double           position_usd       = 7;
+  ThresholdBreach  breach             = 8;
+  string           recommended_action = 9;
+  int64            timestamp          = 10;  // Unix timestamp (seconds)
+  bool             is_stale_data      = 11;
+  map<string, string> metadata        = 12;
+}

@@ -1,0 +1,73 @@
+════════════════════════════════════════════════════════════
+  Post Fiat pb_translator — Test Suite
+  Mode: MOCK (dict)
+════════════════════════════════════════════════════════════
+
+────────────────────────────────────────────────────────────
+  TEST 1 — ValidatorHealth (DEGRADED node)
+────────────────────────────────────────────────────────────
+  ✓  schema_version == pf-validator-signal-v1
+  ✓  message_type == ValidatorHealth
+  ✓  severity normalised to short form (WARNING)
+  ✓  status preserved as full enum name
+  ✓  latency_ms round-tripped correctly
+  ✓  miss_rate_pct derived correctly (8/100 = 8.0%)
+  ✓  voting_power preserved
+  ✓  repeated peers list translated (2 entries)
+  ✓  map<string,string> labels translated
+  ✓  _source field present
+
+────────────────────────────────────────────────────────────
+  TEST 2 — YieldSignal (CRITICAL utilization spike)
+────────────────────────────────────────────────────────────
+  ✓  schema_version == pf-signal-v1
+  ✓  signal_type prefix stripped to short form
+  ✓  severity normalised to CRITICAL
+  ✓  protocol string preserved
+  ✓  position_usd round-tripped
+  ✓  nested breach.metric_name flattened to top-level
+  ✓  nested breach.current_value flattened
+  ✓  breach.drift_pct flattened
+  ✓  bool is_stale_data preserved as Python bool
+  ✓  map<string,string> metadata translated
+
+────────────────────────────────────────────────────────────
+  TEST 3 — TaskPayload (REBALANCE_TASK / URGENT)
+────────────────────────────────────────────────────────────
+  ✓  schema_version == pf-task-v1
+  ✓  task_type prefix stripped to REBALANCE_TASK
+  ✓  priority normalised to URGENT
+  ✓  oneof instructions resolved to rebalance variant
+  ✓  rebalance.exit_pct present and correct
+  ✓  rebalance.use_aggregator is Python bool True
+  ✓  confidence float preserved
+  ✓  ttl_seconds preserved
+
+────────────────────────────────────────────────────────────
+  TEST 4 — TaskPayload (VOTE_PROPOSAL / HIGH)
+────────────────────────────────────────────────────────────
+  ✓  task_type == VOTE_PROPOSAL
+  ✓  priority == HIGH
+  ✓  oneof resolved to vote variant
+  ✓  vote.quorum_required preserved
+  ✓  vote.voting_window_hrs preserved
+
+────────────────────────────────────────────────────────────
+  TEST 5 — is_stale_data flag passthrough
+────────────────────────────────────────────────────────────
+  ✓  is_stale_data=True passes through correctly
+
+────────────────────────────────────────────────────────────
+  TEST 6 — Unknown MessageType raises ValueError
+────────────────────────────────────────────────────────────
+  ✓  ValueError raised for unregistered MessageType
+
+────────────────────────────────────────────────────────────
+  TEST 7 — Unix timestamp → ISO-8601 conversion
+────────────────────────────────────────────────────────────
+  ✓  timestamp 1700000000 → 2023-11-14T22:13:20Z
+  ✓  timestamp ends with Z (UTC)
+
+════════════════════════════════════════════════════════════
+  Results: 37 passed  |  0 failed
+════════════════════════════════════════════════════════════

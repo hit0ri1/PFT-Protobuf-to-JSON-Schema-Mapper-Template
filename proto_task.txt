@@ -1,0 +1,72 @@
+// proto/task_payload.proto
+// Post Fiat L1 — Hive Mind task routing payload.
+// Written to the network by the coordination agent after a decision is made.
+//
+// Compile:
+//   protoc --python_out=generated/ proto/task_payload.proto
+
+syntax = "proto3";
+
+package postfiat.l1;
+
+option go_package = "github.com/postfiat/l1/pb";
+
+// ── Enumerations ──────────────────────────────────────────────────────────────
+
+enum TaskType {
+  TASK_TYPE_UNSPECIFIED        = 0;
+  TASK_TYPE_REBALANCE          = 1;
+  TASK_TYPE_VOTE_PROPOSAL      = 2;
+  TASK_TYPE_ALERT_DISPATCH     = 3;
+  TASK_TYPE_MONITOR_LOG        = 4;
+}
+
+enum TaskPriority {
+  PRIORITY_UNSPECIFIED = 0;
+  PRIORITY_LOW         = 1;
+  PRIORITY_NORMAL      = 2;
+  PRIORITY_HIGH        = 3;
+  PRIORITY_URGENT      = 4;
+}
+
+// ── Nested types ──────────────────────────────────────────────────────────────
+
+message RebalanceInstructions {
+  string action           = 1;   // e.g. "EXIT_AND_REDEPLOY"
+  uint32 exit_pct         = 2;   // 0–100
+  uint32 max_slippage_bps = 3;
+  bool   use_aggregator   = 4;
+}
+
+message VoteInstructions {
+  string proposal_type    = 1;
+  double quorum_required  = 2;
+  uint32 voting_window_hrs = 3;
+}
+
+message TaskInstructions {
+  oneof instructions {
+    RebalanceInstructions rebalance = 1;
+    VoteInstructions      vote      = 2;
+  }
+}
+
+// ── Root message ──────────────────────────────────────────────────────────────
+
+message TaskPayload {
+  string           task_id           = 1;
+  TaskType         task_type         = 2;
+  TaskPriority     priority          = 3;
+  string           validator_id      = 4;
+  string           source_signal_id  = 5;
+  string           protocol          = 6;
+  string           pool_id           = 7;
+  double           position_usd      = 8;
+  double           confidence        = 9;
+  string           rationale         = 10;
+  string           recommended_action = 11;
+  TaskInstructions instructions      = 12;
+  int64            created_at        = 13;  // Unix timestamp (seconds)
+  uint32           ttl_seconds       = 14;
+  map<string, string> metadata       = 15;
+}

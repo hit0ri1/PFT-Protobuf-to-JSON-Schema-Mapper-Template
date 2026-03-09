@@ -1,0 +1,65 @@
+// proto/validator_health.proto
+// Post Fiat L1 — Validator health broadcast message.
+// Emitted by each UNL node on every consensus round.
+//
+// Compile:
+//   protoc --python_out=generated/ proto/validator_health.proto
+
+syntax = "proto3";
+
+package postfiat.l1;
+
+option java_package = "org.postfiat.l1";
+option go_package   = "github.com/postfiat/l1/pb";
+
+// ── Enumerations ──────────────────────────────────────────────────────────────
+
+enum NodeStatus {
+  NODE_STATUS_UNSPECIFIED = 0;
+  NODE_STATUS_HEALTHY     = 1;
+  NODE_STATUS_DEGRADED    = 2;
+  NODE_STATUS_JAILED      = 3;
+  NODE_STATUS_SYNCING     = 4;
+  NODE_STATUS_ISOLATED    = 5;
+}
+
+enum SignalSeverity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO        = 1;
+  SEVERITY_WARNING     = 2;
+  SEVERITY_CRITICAL    = 3;
+}
+
+// ── Nested types ──────────────────────────────────────────────────────────────
+
+message PeerInfo {
+  string peer_id   = 1;
+  string address   = 2;
+  uint32 latency_ms = 3;
+}
+
+message ConsensusMetrics {
+  double participation_pct  = 1;
+  uint64 last_vote_height   = 2;
+  uint64 current_height     = 3;
+  uint32 missed_blocks      = 4;
+  uint32 total_blocks       = 5;
+  uint64 voting_power       = 6;
+}
+
+// ── Root message ──────────────────────────────────────────────────────────────
+
+message ValidatorHealth {
+  string           node_id     = 1;
+  string           moniker     = 2;
+  string           network     = 3;
+  string           version     = 4;
+  NodeStatus       status      = 5;
+  SignalSeverity   severity    = 6;
+  double           uptime_pct  = 7;
+  double           latency_ms  = 8;
+  ConsensusMetrics consensus   = 9;
+  repeated PeerInfo peers      = 10;
+  int64            sampled_at  = 11;  // Unix timestamp (seconds)
+  map<string, string> labels   = 12;  // extensible metadata
+}
